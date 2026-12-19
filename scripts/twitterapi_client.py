@@ -64,7 +64,7 @@ def _clean_api_key(raw_value: str | None, source: str) -> str | None:
 
     if value.lower() in PLACEHOLDER_API_KEYS:
         raise RuntimeError(
-            f"{source} contains a placeholder API key. Set a real TWITTERAPI_IO_KEY."
+            f"{source} contains a placeholder API key. Set a real key for this provider."
         )
 
     return value
@@ -167,7 +167,6 @@ def request_json(
     url = _build_url(path, query)
     data = None
     headers = {
-        "X-API-Key": api_key,
         "Accept": "application/json",
         "User-Agent": "tweet-api-skill/0.4.2",
     }
@@ -182,6 +181,27 @@ def request_json(
         method=method,
         headers=headers,
     )
+    req.add_unredirected_header("X-API-Key", api_key)
+    return _read_json(req, "twitterapi.io")
+
+
+def blipbird_lookup(tweet_id: str, *, article: bool) -> dict[str, Any]:
+    """Only the two ID lookups. Never accept arbitrary URLs or a legacy key."""
+    key = _clean_api_key(os.getenv("BLIPBIRD_API_KEY"), "BLIPBIRD_API_KEY")
+    if not key:
+        raise RuntimeError("Set BLIPBIRD_API_KEY for Blipbird lookups.")
+    path, parameter = ("article", "tweet_id") if article else ("tweets", "tweet_ids")
+    query = urllib.parse.urlencode({parameter: tweet_id})
+    req = urllib.request.Request(
+        f"https://api.blipbird.com/twitter/{path}?{query}",
+        headers={"Accept": "application/json", "User-Agent": "tweet-api-skill/0.4.2"},
+        method="GET",
+    )
+    req.add_unredirected_header("X-API-Key", key)
+    return _read_json(req, "Blipbird")
+
+
+def _read_json(req: urllib.request.Request, provider: str) -> dict[str, Any]:
     ssl_context = build_ssl_context()
 
     try:
@@ -190,6 +210,6 @@ def request_json(
             return json.loads(raw) if raw else {"status": "success"}
     except urllib.error.HTTPError as exc:
         body_text = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} from twitterapi.io: {body_text}") from exc
+        raise RuntimeError(f"HTTP {exc.code} from {provider}: {body_text}") from exc
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"Network error while calling twitterapi.io: {exc}") from exc
+        raise RuntimeError(f"Network error while calling {provider}: {exc}") from exc

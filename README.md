@@ -7,6 +7,15 @@ Portable skill and helper scripts for working with X (Twitter) through `twittera
 
 [🇷🇺 Читать на русском](README.ru.md)
 
+## Restoring individual tweet and article reads
+
+[TwitterAPI.io has shut down](https://twitterapi.io/). To opt into paid single-ID
+lookups, export a separate `BLIPBIRD_API_KEY` and run
+`python scripts/twitterapi_fetch.py --provider blipbird --mode tweet --input 123`.
+Use `--mode article` for an article. Without a mode, an explicit article miss
+triggers a tweet lookup. Omitting `--provider` keeps the original selection.
+This option does not cover the generic caller, media downloader or writes.
+
 ## Overview
 
 This repository packages a reusable skill plus terminal helpers for reading tweets, X Articles, downloading tweet videos, and calling other documented `twitterapi.io` endpoints without relying on direct `x.com` rendering.
