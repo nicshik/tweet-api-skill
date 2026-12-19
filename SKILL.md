@@ -15,6 +15,13 @@ metadata:
 
 # TwitterAPI X Reader
 
+[TwitterAPI.io has shut down](https://twitterapi.io/). For explicit paid tweet or
+article reads only, `scripts/twitterapi_fetch.py --provider blipbird --input <id>`
+uses `BLIPBIRD_API_KEY` from the environment. State the returned source accurately.
+Use `--mode tweet` or `--mode article` for a single lookup. Auto tries a tweet only
+after an article miss. Never pass a legacy key to this option. The generic caller,
+media downloads and writes remain on the legacy service.
+
 Use this skill when you need reliable access to X or Twitter data through `twitterapi.io`, especially:
 
 - tweet details by URL or id;
@@ -47,7 +54,7 @@ This skill is intentionally explicit-only because `twitterapi.io` consumes paid 
 3. For downloading tweet video files, run `scripts/twitterapi_media.py`.
 4. For any other documented endpoint, run `scripts/twitterapi_call.py` with the official method, path, and query/body payload.
 5. Inspect the JSON and summarize or transform it for the user.
-6. Mention when the result came from `twitterapi.io` rather than direct X rendering.
+6. Name the provider returned in `source` for API reads.
 
 ## Coverage
 
